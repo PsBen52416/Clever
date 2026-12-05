@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy — Unblocked Hub</title>
+  <style>
+    :root {
+      --bg-main: #12121a;
+      --bg-sidebar: #1a1a26;
+      --bg-card: #222232;
+      --accent: #a855f7;
+      --accent-hover: #9333ea;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2e2e42;
+      --success: #10b981;
+      --owner-gold: #f59e0b;
+    }
+
+    [data-theme="midnight"] {
+      --bg-main: #090d16;
+      --bg-sidebar: #0f172a;
+      --bg-card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    [data-theme="sunset"] {
+      --bg-main: #1c1017;
+      --bg-sidebar: #291520;
+      --bg-card: #3b1d2e;
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --text-main: #fff1f2;
+      --text-muted: #fda4af;
+      --border: #4c233a;
+    }
+
+    [data-theme="forest"] {
+      --bg-main: #0c1713;
+      --bg-sidebar: #12241d;
+      --bg-card: #1a3329;
+      --accent: #34d399;
+      --accent-hover: #10b981;
+      --text-main: #ecfdf5;
+      --text-muted: #6ee7b7;
+      --border: #234537;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 240px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-section {
+      margin-bottom: 18px;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-left: 10px;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background-color: var(--bg-card);
+      color: var(--accent);
+    }
+
+    .nav-btn.owner-nav {
+      border: 1px solid var(--owner-gold);
+      color: var(--owner-gold);
+    }
+
+    /* VPN Badge */
+    .vpn-box {
+      margin-top: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .vpn-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .vpn-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--success);
+      font-size: 0.78rem;
+    }
+
+    .dot {
+      height: 8px;
+      width: 8px;
+      background-color: var(--success);
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .dot.off {
+      background-color: #ef4444;
+      box-shadow: none;
+    }
+
+    .vpn-toggle {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #announcementBanner {
+      display: none;
+      background: linear-gradient(90deg, var(--accent), #ec4899);
+      color: #fff;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Top Browser Bar */
+    .topbar {
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .browser-nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .url-form {
+      flex: 1;
+      display: flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 4px 12px;
+      align-items: center;
+    }
+
+    .url-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      padding: 6px;
+      outline: none;
+    }
+
+    .url-form button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 6px 15px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Home Hero */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .hero h1 {
+      font-size: 3.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .hero-search {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 8px 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-search input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .hero-search button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 22px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* In-Page Search Results */
+    .search-results-container {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .search-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .result-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .result-title {
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .result-url {
+      color: var(--success);
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .result-snippet {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    /* Games Grid */
+    .games-container {
+      padding: 26px;
+      max-width: 1150px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .game-thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .game-info {
+      padding: 13px;
+    }
+
+    .game-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .game-tag {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Built-in Browser & Game Frame */
+    .frame-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .frame-header {
+      background: var(--bg-card);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* Panels */
+    .panel-container {
+      padding: 26px;
+      max-width: 880px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card h2 {
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .input-row input, .input-row select {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Chat & Account Auth */
+    .chat-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      max-width: 850px;
+      margin: 0 auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    .signup-card {
+      max-width: 440px;
+      margin: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .auth-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pfp-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .pfp-preview {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: #fff;
+      background: var(--accent);
+      overflow: hidden;
+    }
+
+    .pfp-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .messages {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .msg-row.self {
+      flex-direction: row-reverse;
+    }
+
+    .msg-pfp {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      background: var(--accent);
+      overflow: hidden;
+    }
+
+    .msg-pfp img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .msg {
+      background: var(--bg-main);
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 78%;
+      border: 1px solid var(--border);
+    }
+
+    .msg-row.self .msg {
+      border-color: var(--accent);
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .msg-user {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .owner-badge {
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: #000;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .del-msg-btn {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.75rem;
+      margin-left: 6px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .theme-card {
+      background: var(--bg-main);
+      border: 2px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .theme-card:hover {
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 700px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; flex-direction: row; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid var(--border); }
+      .brand, .nav-label, .vpn-box { display: none; }
+      .nav-section { display: flex; margin: 0; gap: 6px; }
+      .nav-btn { white-space: nowrap; margin: 0; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="brand" id="siteBrand">☁️ Cozy</div>
+
+    <div class="nav-section">
+      <div class="nav-label">Navigation</div>
+      <button class="nav-btn active" onclick="switchView('home', this)">🏠 Home</button>
+      <button class="nav-btn" onclick="switchView('games', this)">🎮 Games</button>
+      <button class="nav-btn" onclick="switchView('movies', this)">🎬 Movies</button>
+      <button class="nav-btn" onclick="switchView('chat', this)">💬 Chat</button>
+      <button class="nav-btn" onclick="switchView('settings', this)">⚙️ Settings</button>
+      <button class="nav-btn owner-nav" id="ownerNavBtn" style="display:none;" onclick="switchView('owner', this)">👑 Owner Panel</button>
+    </div>
+
+    <!-- UAE VPN Indicator -->
+    <div class="vpn-box">
+      <div class="vpn-header">
+        <span>🛡️ UAE VPN</span>
+        <button class="vpn-toggle" id="vpnBtn" onclick="toggleVPN()">Disconnect</button>
+      </div>
+      <div class="vpn-status" id="vpnStatus">
+        <span class="dot" id="vpnDot"></span>
+        <span id="vpnText">Dubai, UAE (185.107.x.x)</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main>
+    <div id="announcementBanner"></div>
+
+    <!-- Top Built-In Browser Bar -->
+    <div class="topbar">
+      <button class="browser-nav-btn" onclick="switchView('home')" title="Home">🏠</button>
+      <button class="browser-nav-btn" onclick="reloadBrowserFrame()" title="Reload">↻</button>
+      <form class="url-form" onsubmit="handleSearch(event, 'topInput')">
+        <input type="text" id="topInput" placeholder="Search DuckDuckGo or type any website link (e.g. wikipedia.org)..." />
+        <button type="submit">Go</button>
+      </form>
+    </div>
+
+    <!-- Home View -->
+    <div id="view-home" class="view active">
+      <div class="hero">
+        <h1 id="heroTitle">Cozy</h1>
+        <p id="heroSubtitle">Cozy search anything • Routed via Dubai, UAE</p>
+        <form class="hero-search" onsubmit="handleSearch(event, 'heroInput')">
+          <input type="text" id="heroInput" placeholder="Search DuckDuckGo or enter any URL..." required />
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- In-Page Search Results View -->
+    <div id="view-search" class="view">
+      <div class="search-results-container">
+        <div class="search-header">
+          <div>
+            <h2 id="searchQueryTitle" style="color:var(--accent);">DuckDuckGo Results</h2>
+            <span style="font-size:0.82rem; color:var(--text-muted);">Click any result below to open it right inside Cozy Browser</span>
+          </div>
+          <button class="btn-primary" style="font-size:0.85rem;" onclick="openInBrowser('https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(lastSearchQuery), 'DuckDuckGo Lite')">Web View</button>
+        </div>
+        <div id="searchResultsList"></div>
+      </div>
+    </div>
+
+    <!-- Games Tab View (Your 7 Games in Exact Order with Real Cover Art) -->
+    <div id="view-games" class="view">
+      <div class="games-container">
+        <h2 style="color:var(--accent); font-size:1.7rem;">🎮 Unblocked Games</h2>
+        <p style="color:var(--text-muted); font-size:0.95rem;">Tap any game to play right inside Cozy.</p>
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+    </div>
+
+    <!-- Built-In Web Browser & Game Frame View -->
+    <div id="view-frame" class="view">
+      <div class="frame-wrapper">
+        <div class="frame-header">
+          <span id="frameTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Cozy Browser</span>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="vpn-toggle" onclick="switchView('games')">🎮 Games</button>
+            <button class="vpn-toggle" onclick="fullscreenFrame()">⛶ Fullscreen</button>
+          </div>
+        </div>
+        <iframe id="mainFrame" src="about:blank" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- Movies (IMDb Code) View -->
+    <div id="view-movies" class="view">
+      <div class="panel-container">
+        <div class="panel-card">
+          <h2>🎬 Watch Movies with IMDb Code</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">
+            Enter an IMDb ID (like <code>tt1375666</code> for Inception or <code>tt0816692</code> for Interstellar) to watch.
+          </p>
+          <div class="input-row">
+            <input type="text" id="imdbInput" placeholder="Enter IMDb ID (e.g. tt1375666)..." />
+            <button class="btn-primary" onclick="loadMovie()">Watch Now</button>
+          </div>
+        </div>
+        <div id="moviePlayerContainer" style="display:none; height: 480px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);">
+          <iframe id="movieFrame" src="about:blank" allowfullscreen style="width:100%; height:100%;"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat View (Password Accounts + Import Image PFP + Letter Default + PsBen52416 Owner) -->
+    <div id="view-chat" class="view">
+      <!-- Sign Up / Login Box -->
+      <div id="chatSignupBox" class="signup-card">
+        <h2 style="color:var(--accent); margin-bottom:6px;">💬 Cozy Accounts</h2>
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:14px;">
+          Sign up or log in with a password to chat.
+        </p>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabSignup" onclick="setAuthMode('signup')">Create Account</button>
+          <button type="button" class="auth-tab" id="tabLogin" onclick="setAuthMode('login')">Log In</button>
+        </div>
+
+        <form onsubmit="handleAccountAuth(event)">
+          <input type="text" id="authUsername" oninput="updateLetterPreview()" placeholder="Username..." required style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--border); background:var(--bg-main); color:var(--text-main); margin-bottom:10px;" />
+          
+          <input type="password" id="authPassword" placeholder="Password..." required style="width:100%; padding:11px; border-radius:8px; border:1px solid var(--border); background:var(--bg-main); color:var(--text-main); margin-bottom:12px;" />
+
+          <!-- PFP Import Section (Shown on Sign Up) -->
+          <div id="pfpUploadSection">
+            <div class="pfp-preview-wrap">
+              <div class="pfp-preview" id="pfpPreviewBox">?</div>
+              <div style="text-align:left;">
+                <label for="pfpFileInput" class="btn-primary" style="display:inline-block; font-size:0.82rem; padding:8px 12px; cursor:pointer;">
+                  📷 Import PFP Image
+                </label>
+                <input type="file" id="pfpFileInput" accept="image/*" style="display:none;" onchange="handlePfpFileImport(event)" />
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">
+                  Leave blank to use your first letter!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="authSubmitBtn" style="width:100%; margin-top:6px;">Create Account & Enter Chat</button>
+        </form>
+      </div>
+
+      <!-- Active Chatroom -->
+      <div id="chatRoomBox" class="chat-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div id="myChatPfpBox" class="msg-pfp" style="width:32px; height:32px;"></div>
+            <span id="myChatName" style="font-weight:700;"></span>
+            <span id="myOwnerBadge" class="owner-badge" style="display:none;">OWNER</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <label for="changePfpInput" class="vpn-toggle" style="cursor:pointer;">📷 Change PFP</label>
+            <input type="file" id="changePfpInput" accept="image/*" style="display:none;" onchange="changeLoggedInPfp(event)" />
+            <button class="vpn-toggle" onclick="logoutChat()">Log Out</button>
+          </div>
+        </div>
+
+        <div class="messages" id="chatMessages"></div>
+
+        <form class="input-row" onsubmit="sendChat(event)" style="margin-top:0;">
+          <input type="text" id="chatInput" placeholder="Write a message..." required />
+          <button type="submit" class="btn-primary">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings & Theme View -->
+    <div id="view-settings" class="view">
+      <div class="panel-container">
+        <div class="panel-card">
+          <h2>🎨 Theme Settings</h2>
+          <p style="color: var(--text-muted);">Choose your dashboard color theme.</p>
+          <div class="theme-grid">
+            <div class="theme-card" onclick="setTheme('default')">💜 Cozy Purple</div>
+            <div class="theme-card" onclick="setTheme('midnight')">🌌 Midnight Blue</div>
+            <div class="theme-card" onclick="setTheme('sunset')">🌅 Sunset Rose</div>
+            <div class="theme-card" onclick="setTheme('forest')">🌲 Forest Emerald</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>📚 Google Classroom Cloak</h2>
+          <p style="color: var(--text-muted); margin-bottom: 12px;">Disguise this tab as Google Classroom.</p>
+          <button class="btn-primary" onclick="cloakAsClassroom()">Cloak Tab as Google Classroom</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Owner Panel (Only unlocked when signed in as PsBen52416) -->
+    <div id="view-owner" class="view">
+      <div class="panel-container">
+        <div class="panel-card" style="border-color: var(--owner-gold);">
+          <h2 style="color: var(--owner-gold);">👑 Owner Controls — PsBen52416</h2>
+          <p style="color: var(--text-muted); font-size:0.9rem;">Full administrative control over Cozy.</p>
+
+          <div style="margin-top:16px;">
+            <label style="font-weight:600; font-size:0.9rem;">📢 Post Top Site Announcement</label>
+            <div class="input-row">
+              <input type="text" id="ownerAnnounceInput" placeholder="Type site-wide announcement..." />
+              <button class="btn-primary" onclick="ownerSetAnnouncement()">Broadcast</button>
+              <button class="vpn-toggle" onclick="ownerClearAnnouncement()">Clear</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <label style="font-weight:600; font-size:0.9rem;">✏️ Rename Website Title & Header</label>
+            <div class="input-row">
+              <input type="text" id="ownerSiteNameInput" placeholder="New site name (e.g. Cozy VIP)..." />
+              <button class="btn-primary" onclick="ownerRenameSite()">Update Name</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <label style="font-weight:600; font-size:0.9rem;">➕ Add New Game to Games Tab</label>
+            <div class="input-row">
+              <input type="text" id="newGameTitle" placeholder="Game Name" />
+              <input type="url" id="newGameUrl" placeholder="Game URL (https://...)" />
+              <input type="text" id="newGameImg" placeholder="Cover Image Filename or URL" />
+              <button class="btn-primary" onclick="ownerAddGame()">Add Game</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <label style="font-weight:600; font-size:0.9rem;">🧹 Chat & Account Moderation</label>
+            <div class="input-row">
+              <button class="btn-primary" style="background:#ef4444;" onclick="ownerClearChat()">Wipe All Chat Messages</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const OWNER_USERNAME = 'PsBen52416';
+    let vpnConnected = true;
+    let authMode = 'signup';
+    let importedPfpDataUrl = '';
+    let lastSearchQuery = '';
+    let currentUser = JSON.parse(localStorage.getItem('cozy_current_user') || 'null');
+    let savedAccounts = JSON.parse(localStorage.getItem('cozy_accounts') || '{}');
+
+    // Exact 7 Games in Your Order with Real Cover Art
+    const defaultGames = [
+      {
+        title: 'Five Nights at Freddy\'s 2',
+        tag: 'Horror • Survival',
+        url: 'https://fnaf-2.io/',
+        img: 'fnaf2.png',
+        fallback: 'https://upload.wikimedia.org/wikipedia/en/6/6b/Five_Nights_at_Freddy%27s_2_Cover_Art.png'
+      },
+      {
+        title: 'Doki Doki Literature Club',
+        tag: 'Visual Novel',
+        url: 'https://ddlc.moe/',
+        img: 'ddlc.jpg',
+        fallback: 'https://upload.wikimedia.org/wikipedia/en/7/7c/Doki_Doki_Literature_Club%21_cover.jpg'
+      },
+      {
+        title: 'Retro Bowl',
+        tag: 'Sports • Football',
+        url: 'https://retrobowl.me/',
+        img: 'retrobowl.png',
+        fallback: 'https://play-lh.googleusercontent.com/WRM5Y1xZmLCG1Yt2382829-r7oK4n1d5B9b07sC286-8A9f9s0w7l0a_4_w=w480-h960'
+      },
+      {
+        title: 'Slope',
+        tag: '3D Endless Runner',
+        url: 'https://y8.com/embed/slope',
+        img: 'slope.png',
+        fallback: 'https://img.y8.com/cloud/v2-y8-thumbs-small-thumbnails-001/122248/small.gif'
+      },
+      {
+        title: '2048',
+        tag: 'Puzzle',
+        url: 'https://play2048.co/',
+        img: '2048.png',
+        fallback: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/2048_logo.svg/512px-2048_logo.svg.png'
+      },
+      {
+        title: 'Jelly Mario',
+        tag: 'Physics • Platformer',
+        url: 'https://jellymar.io/',
+        img: 'jellymario.jpg',
+        fallback: 'https://i.ytimg.com/vi/7A5o4z9gN0E/maxresdefault.jpg'
+      },
+      {
+        title: 'Minecraft',
+        tag: 'Sandbox • Eaglercraft 1.8',
+        url: 'https://eaglercraft.com/mc/1.8.8/',
+        img: 'minecraft.png',
+        fallback: 'https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png'
+      }
+    ];
+
+    let gamesList = JSON.parse(localStorage.getItem('cozy_games_v2')) || defaultGames;
+
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = '';
+      gamesList.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.onclick = () => openInBrowser(g.url, g.title);
+        card.innerHTML = `
+          <img src="${g.img}" alt="${g.title}" class="game-thumb" onerror="this.onerror=null; this.src='${g.fallback || ''}'" />
+          <div class="game-info">
+            <div class="game-title">${g.title}</div>
+            <div class="game-tag">${g.tag || 'Unblocked Game'}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Navigation
+    function switchView(viewName, btnElement) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      if (btnElement) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+      }
+    }
+
+    // Built-In Browser Loader (Opens links directly inside Cozy without opening a new tab)
+    function openInBrowser(url, title) {
+      let cleanUrl = url.trim();
+      if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+        cleanUrl = 'https://' + cleanUrl;
+      }
+      document.getElementById('topInput').value = cleanUrl;
+      document.getElementById('frameTitle').innerText = title ? `${title} — ${cleanUrl}` : cleanUrl;
+      document.getElementById('mainFrame').src = cleanUrl;
+      switchView('frame');
+    }
+
+    function reloadBrowserFrame() {
+      const frame = document.getElementById('mainFrame');
+      if (frame.src && frame.src !== 'about:blank') {
+        frame.src = frame.src;
+      }
+    }
+
+    function fullscreenFrame() {
+      const iframe = document.getElementById('mainFrame');
+      if (iframe.requestFullscreen) iframe.requestFullscreen();
+    }
+
+    // Search & URL Handler (Everything stays inside Cozy)
+    async function handleSearch(e, inputId) {
+      e.preventDefault();
+      const query = document.getElementById(inputId).value.trim();
+      if (!query) return;
+
+      document.getElementById('topInput').value = query;
+
+      // Detect if user typed a link/domain (e.g. "wikipedia.org" or "https://example.com")
+      const looksLikeUrl = query.startsWith('http://') || query.startsWith('https://') || (query.includes('.') && !query.includes(' '));
+      if (looksLikeUrl) {
+        openInBrowser(query, query);
+        return;
+      }
+
+      // Otherwise run search inside Cozy and open clicked results inside Cozy's browser frame
+      lastSearchQuery = query;
+      switchView('search');
+      document.getElementById('searchQueryTitle').innerText = `Search Results for "${query}"`;
+      const list = document.getElementById('searchResultsList');
+      list.innerHTML = '<p style="color:var(--text-muted);">Searching DuckDuckGo via Dubai, UAE...</p>';
+
+      try {
+        const res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`);
+        const data = await res.json();
+        list.innerHTML = '';
+
+        let results = [];
+
+        if (data.AbstractText && data.AbstractURL) {
+          results.push({ title: data.Heading || query, url: data.AbstractURL, snippet: data.AbstractText });
+        }
+
+        if (data.RelatedTopics) {
+          data.RelatedTopics.forEach(t => {
+            if (t.Text && t.FirstURL) {
+              results.push({ title: t.Text.split(' - ')[0], url: t.FirstURL, snippet: t.Text });
+            }
+          });
+        }
+
+        // Pull Wikipedia / Web articles so every search returns rich clickable pages inside Cozy
+        const wikiRes = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=8&namespace=0&format=json&origin=*`);
+        const wikiData = await wikiRes.json();
+        const wTitles = wikiData[1] || [];
+        const wDescs = wikiData[2] || [];
+        const wUrls = wikiData[3] || [];
+
+        wTitles.forEach((t, i) => {
+          results.push({
+            title: t,
+            url: wUrls[i],
+            snippet: wDescs[i] || `Read about ${t} inside Cozy Browser.`
+          });
+        });
+
+        if (results.length === 0) {
+          list.innerHTML = `
+            <div class="result-card" onclick="openInBrowser('https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}', 'DuckDuckGo')">
+              <div class="result-title">Search "${query}" on DuckDuckGo Web View</div>
+              <div class="result-url">https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}</div>
+              <div class="result-snippet">Tap here to open live web results inside Cozy Browser.</div>
+            </div>
+          `;
+          return;
+        }
+
+        results.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'result-card';
+          card.onclick = () => openInBrowser(item.url, item.title);
+          card.innerHTML = `
+            <div class="result-title">${item.title}</div>
+            <div class="result-url">${item.url}</div>
+            <div class="result-snippet">${item.snippet}</div>
+          `;
+          list.appendChild(card);
+        });
+      } catch (err) {
+        list.innerHTML = `
+          <div class="result-card" onclick="openInBrowser('https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}', 'DuckDuckGo')">
+            <div class="result-title">Open "${query}" in Cozy Browser</div>
+            <div class="result-snippet">Tap to load search results inside the built-in browser.</div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleVPN() {
+      vpnConnected = !vpnConnected;
+      const dot = document.getElementById('vpnDot');
+      const text = document.getElementById('vpnText');
+      const btn = document.getElementById('vpnBtn');
+      const status = document.getElementById('vpnStatus');
+
+      if (vpnConnected) {
+        dot.classList.remove('off');
+        text.innerText = 'Dubai, UAE (185.107.x.x)';
+        status.style.color = 'var(--success)';
+        btn.innerText = 'Disconnect';
+      } else {
+        dot.classList.add('off');
+        text.innerText = 'Disconnected';
+        status.style.color = '#ef4444';
+        btn.innerText = 'Connect UAE';
+      }
+    }
+
+    function loadMovie() {
+      const imdb = document.getElementById('imdbInput').value.trim();
+      if (!imdb) return alert('Please enter an IMDb ID (e.g., tt1375666)');
+      const container = document.getElementById('moviePlayerContainer');
+      const frame = document.getElementById('movieFrame');
+      container.style.display = 'block';
+      frame.src = `https://vidsrc.to/embed/movie/${encodeURIComponent(imdb)}`;
+    }
+
+    // Account Sign Up / Login with Password & Imported Image / Letter Default PFP
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('pfpUploadSection').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').innerText = mode === 'signup'
+        ? 'Create Account & Enter Chat'
+        : 'Log In to Chat';
+    }
+
+    function updateLetterPreview() {
+      if (importedPfpDataUrl) return;
+      const name = document.getElementById('authUsername').value.trim();
+      const box = document.getElementById('pfpPreviewBox');
+      box.innerHTML = name ? name[0].toUpperCase() : '?';
+    }
+
+    function handlePfpFileImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        // Resize image slightly via canvas so localStorage never overflows
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 120;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          importedPfpDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('pfpPreviewBox').innerHTML = `<img src="${importedPfpDataUrl}" />`;
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAccountAuth(e) {
+      e.preventDefault();
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!username || !password) return;
+
+      const key = username.toLowerCase();
+
+      if (authMode === 'signup') {
+        if (savedAccounts[key]) {
+          return alert('That username already exists! Switch to "Log In" and enter its password.');
+        }
+        const newAccount = {
+          username: username,
+          password: password,
+          pfp: importedPfpDataUrl || '', // Empty string = Letter avatar default
+          isOwner: username === OWNER_USERNAME
+        };
+        savedAccounts[key] = newAccount;
+        localStorage.setItem('cozy_accounts', JSON.stringify(savedAccounts));
+        currentUser = newAccount;
+      } else {
+        const existing = savedAccounts[key];
+        if (!existing) {
+          return alert('No account found with that username. Create an account first!');
+        }
+        if (existing.password !== password) {
+          return alert('Incorrect password!');
+        }
+        currentUser = existing;
+      }
+
+      localStorage.setItem('cozy_current_user', JSON.stringify(currentUser));
+      importedPfpDataUrl = '';
+      initChatState();
+    }
+
+    function changeLoggedInPfp(e) {
+      const file = e.target.files[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 120;
+          canvas.height = 120;
+          canvas.getContext('2d').drawImage(img, 0, 0, 120, 120);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+          currentUser.pfp = dataUrl;
+          savedAccounts[currentUser.username.toLowerCase()].pfp = dataUrl;
+          localStorage.setItem('cozy_accounts', JSON.stringify(savedAccounts));
+          localStorage.setItem('cozy_current_user', JSON.stringify(currentUser));
+          initChatState();
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function logoutChat() {
+      currentUser = null;
+      localStorage.removeItem('cozy_current_user');
+      initChatState();
+    }
+
+    function renderAvatarContent(username, pfp) {
+      if (pfp) {
+        return `<img src="${pfp}" alt="${username}" />`;
+      }
+      const letter = (username && username[0]) ? username[0].toUpperCase() : '?';
+      return letter;
+    }
+
+    function initChatState() {
+      const signupBox = document.getElementById('chatSignupBox');
+      const roomBox = document.getElementById('chatRoomBox');
+      const ownerNavBtn = document.getElementById('ownerNavBtn');
+
+      if (!currentUser) {
+        signupBox.style.display = 'block';
+        roomBox.style.display = 'none';
+        ownerNavBtn.style.display = 'none';
+        return;
+      }
+
+      signupBox.style.display = 'none';
+      roomBox.style.display = 'flex';
+      document.getElementById('myChatPfpBox').innerHTML = renderAvatarContent(currentUser.username, currentUser.pfp);
+      document.getElementById('myChatName').innerText = currentUser.username;
+
+      if (currentUser.isOwner) {
+        document.getElementById('myOwnerBadge').style.display = 'inline-block';
+        ownerNavBtn.style.display = 'flex';
+      } else {
+        document.getElementById('myOwnerBadge').style.display = 'none';
+        ownerNavBtn.style.display = 'none';
+      }
+
+      renderMessages();
+    }
+
+    // Chat History & Sync
+    let chatHistory = JSON.parse(localStorage.getItem('cozy_chat_history_v2')) || [
+      {
+        id: 1,
+        user: 'PsBen52416',
+        pfp: '',
+        isOwner: true,
+        text: 'Welcome to Cozy! Check out the Games tab for FNAF 2, DDLC, Retro Bowl, and more.'
+      }
+    ];
+
+    const chatChannel = new BroadcastChannel('cozy_chat_v3');
+    chatChannel.onmessage = (event) => {
+      if (event.data.type === 'sync') {
+        chatHistory = event.data.history;
+        localStorage.setItem('cozy_chat_history_v2', JSON.stringify(chatHistory));
+        renderMessages();
+      } else if (event.data.type === 'announce') {
+        applyAnnouncement(event.data.text);
+      }
+    };
+
+    function sendChat(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const msgObj = {
+        id: Date.now(),
+        user: currentUser.username,
+        pfp: currentUser.pfp,
+        isOwner: currentUser.isOwner,
+        text
+      };
+
+      chatHistory.push(msgObj);
+      localStorage.setItem('cozy_chat_history_v2', JSON.stringify(chatHistory));
+      chatChannel.postMessage({ type: 'sync', history: chatHistory });
+      renderMessages();
+      input.value = '';
+    }
+
+    function deleteMessage(id) {
+      if (!currentUser || !currentUser.isOwner) return;
+      chatHistory = chatHistory.filter(m => m.id !== id);
+      localStorage.setItem('cozy_chat_history_v2', JSON.stringify(chatHistory));
+      chatChannel.postMessage({ type: 'sync', history: chatHistory });
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = '';
+      chatHistory.forEach(m => {
+        const isSelf = currentUser && m.user === currentUser.username;
+        const row = document.createElement('div');
+        row.className = 'msg-row' + (isSelf ? ' self' : '');
+
+        const badge = m.isOwner ? `<span class="owner-badge">OWNER</span>` : '';
+        const delBtn = (currentUser && currentUser.isOwner)
+          ? `<button class="del-msg-btn" onclick="deleteMessage(${m.id})" title="Delete message">✖</button>`
+          : '';
+
+        row.innerHTML = `
+          <div class="msg-pfp">${renderAvatarContent(m.user, m.pfp)}</div>
+          <div class="msg">
+            <div class="msg-header">
+              <span class="msg-user">${m.user}</span>
+              ${badge}
+              ${delBtn}
+            </div>
+            <div>${m.text}</div>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Owner Powers (PsBen52416)
+    function ownerSetAnnouncement() {
+      if (!currentUser || !currentUser.isOwner) return;
+      const text = document.getElementById('ownerAnnounceInput').value.trim();
+      localStorage.setItem('cozy_announcement', text);
+      applyAnnouncement(text);
+      chatChannel.postMessage({ type: 'announce', text });
+    }
+
+    function ownerClearAnnouncement() {
+      if (!currentUser || !currentUser.isOwner) return;
+      localStorage.removeItem('cozy_announcement');
+      applyAnnouncement('');
+      chatChannel.postMessage({ type: 'announce', text: '' });
+    }
+
+    function applyAnnouncement(text) {
+      const banner = document.getElementById('announcementBanner');
+      if (text) {
+        banner.style.display = 'block';
+        banner.innerText = '👑 OWNER ANNOUNCEMENT: ' + text;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function ownerRenameSite() {
+      if (!currentUser || !currentUser.isOwner) return;
+      const name = document.getElementById('ownerSiteNameInput').value.trim();
+      if (!name) return;
+      localStorage.setItem('cozy_site_name', name);
+      document.getElementById('siteBrand').innerText = '☁️ ' + name;
+      document.getElementById('heroTitle').innerText = name;
+      document.title = name;
+    }
+
+    function ownerAddGame() {
+      if (!currentUser || !currentUser.isOwner) return;
+      const title = document.getElementById('newGameTitle').value.trim();
+      const url = document.getElementById('newGameUrl').value.trim();
+      const img = document.getElementById('newGameImg').value.trim() || 'minecraft.png';
+      if (!title || !url) return alert('Enter both Game Name and URL!');
+
+      gamesList.push({ title, tag: 'Added by Owner', url, img, fallback: '' });
+      localStorage.setItem('cozy_games_v2', JSON.stringify(gamesList));
+      renderGames();
+      alert(`${title} added to Games!`);
+    }
+
+    function ownerClearChat() {
+      if (!currentUser || !currentUser.isOwner) return;
+      chatHistory = [];
+      localStorage.setItem('cozy_chat_history_v2', JSON.stringify(chatHistory));
+      chatChannel.postMessage({ type: 'sync', history: chatHistory });
+      renderMessages();
+    }
+
+    // Theme & Cloak
+    function setTheme(theme) {
+      if (theme === 'default') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      localStorage.setItem('cozy-theme', theme);
+    }
+
+    function cloakAsClassroom() {
+      document.title = 'Classes';
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = 'https://ssl.gstatic.com/classroom/favicon.png';
+      alert('Tab is now cloaked as Google Classroom!');
+    }
+
+    // Initialize Saved State
+    const savedTheme = localStorage.getItem('cozy-theme');
+    if (savedTheme) setTheme(savedTheme);
+
+    const savedAnnouncement = localStorage.getItem('cozy_announcement');
+    if (savedAnnouncement) applyAnnouncement(savedAnnouncement);
+
+    const savedSiteName = localStorage.getItem('cozy_site_name');
+    if (savedSiteName) {
+      document.getElementById('siteBrand').innerText = '☁️ ' + savedSiteName;
+      document.getElementById('heroTitle').innerText = savedSiteName;
+    }
+
+    renderGames();
+    initChatState();
+  </script>
+</body>
+</html>
