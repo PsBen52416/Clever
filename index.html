@@ -692,6 +692,147 @@
       .nav-section { display: flex; margin: 0; gap: 6px; }
       .nav-btn { white-space: nowrap; margin: 0; padding: 8px 12px; }
     }
+
+    /* Music (YouTube Music, plays inside Cozy) */
+    .music-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .music-chip {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .music-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .music-status {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .music-status.error { color: #ef4444; }
+    .music-results {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .music-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      color: var(--text-main);
+      text-align: left;
+      width: 100%;
+      font: inherit;
+    }
+    .music-track:hover { background: var(--bg-main); }
+    .music-track.playing {
+      background: var(--bg-main);
+      border-color: var(--accent);
+    }
+    .music-track img {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg-main);
+    }
+    .music-track-info { flex: 1; min-width: 0; }
+    .music-track-title, .music-track-meta {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-track-title { font-weight: 600; font-size: 0.95rem; }
+    .music-track.playing .music-track-title { color: var(--accent); }
+    .music-track-meta { color: var(--text-muted); font-size: 0.82rem; margin-top: 2px; }
+    .music-track-time { color: var(--text-muted); font-size: 0.82rem; flex-shrink: 0; }
+
+    /* Persistent player bar: keeps playing while you switch tabs */
+    .music-bar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: min(420px, calc(100vw - 36px));
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .music-bar.open { display: flex; }
+    .music-bar-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .music-bar-video {
+      width: 112px;
+      height: 63px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #000;
+    }
+    .music-bar-video iframe { width: 100%; height: 100%; border: none; display: block; }
+    .music-bar-info { flex: 1; min-width: 0; }
+    .music-bar-title, .music-bar-artist {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-bar-title { font-weight: 700; font-size: 0.92rem; }
+    .music-bar-artist { color: var(--text-muted); font-size: 0.8rem; margin-top: 2px; }
+    .music-bar-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      align-self: flex-start;
+    }
+    .music-bar-close:hover { color: var(--text-main); }
+    .music-bar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .music-ctrl {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .music-ctrl.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .music-ctrl:hover { border-color: var(--accent); }
+    .music-time { color: var(--text-muted); font-size: 0.75rem; min-width: 34px; text-align: center; }
+    .music-bar input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    #musicSeek { flex: 1; min-width: 60px; }
+    #musicVolume { width: 64px; }
   </style>
 </head>
 <body>
@@ -706,6 +847,7 @@
       <button class="nav-btn" onclick="switchView('games', this)">🎮 Games</button>
       <button class="nav-btn" onclick="switchView('movies', this)">🎬 Movies</button>
       <button class="nav-btn" onclick="switchView('chat', this)">💬 Chat</button>
+      <button class="nav-btn" onclick="switchView('music', this)">🎵 Music</button>
       <button class="nav-btn" onclick="switchView('settings', this)">⚙️ Settings</button>
       <button class="nav-btn owner-nav" id="ownerNavBtn" style="display:none;" onclick="switchView('owner', this)">👑 Owner Panel</button>
     </div>
@@ -868,6 +1010,37 @@
       </div>
     </div>
 
+    <!-- Music View (YouTube Music, plays inside Cozy) -->
+    <div id="view-music" class="view">
+      <div class="panel-container">
+        <div class="panel-card">
+          <h2>🎵 Music</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">
+            Search YouTube Music and play songs right here. Music keeps playing while you use other tabs.
+          </p>
+          <form class="input-row" onsubmit="searchMusic(event)">
+            <input type="text" id="musicSearchInput" placeholder="Search songs or artists, or paste a YouTube Music link..." required />
+            <button type="submit" class="btn-primary" id="musicSearchBtn">Search</button>
+          </form>
+          <div class="music-chips">
+            <button type="button" class="music-chip" onclick="quickMusicSearch('top hits 2026')">🔥 Top Hits</button>
+            <button type="button" class="music-chip" onclick="quickMusicSearch('lofi hip hop')">☕ Lo-fi</button>
+            <button type="button" class="music-chip" onclick="quickMusicSearch('hip hop hits')">🎤 Hip Hop</button>
+            <button type="button" class="music-chip" onclick="quickMusicSearch('pop hits')">💖 Pop</button>
+            <button type="button" class="music-chip" onclick="quickMusicSearch('rock classics')">🎸 Rock</button>
+            <button type="button" class="music-chip" onclick="quickMusicSearch('video game music')">🎮 Gaming</button>
+            <button type="button" class="music-chip" onclick="quickMusicSearch('chill vibes')">🌙 Chill</button>
+          </div>
+        </div>
+
+        <div class="panel-card" id="musicResultsCard" style="display:none;">
+          <h2 id="musicResultsTitle">Results</h2>
+          <div class="music-status" id="musicStatus"></div>
+          <div class="music-results" id="musicResults"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Settings & Theme View -->
     <div id="view-settings" class="view">
       <div class="panel-container">
@@ -931,6 +1104,26 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+    <!-- Persistent Music Player Bar -->
+    <div class="music-bar" id="musicBar">
+      <div class="music-bar-top">
+        <div class="music-bar-video"><div id="musicPlayerHost"></div></div>
+        <div class="music-bar-info">
+          <div class="music-bar-title" id="musicBarTitle">Nothing playing</div>
+          <div class="music-bar-artist" id="musicBarArtist"></div>
+        </div>
+        <button class="music-bar-close" onclick="closeMusicPlayer()" title="Stop & close">✕</button>
+      </div>
+      <div class="music-bar-controls">
+        <button class="music-ctrl" onclick="playPrevTrack()" title="Previous">⏮</button>
+        <button class="music-ctrl main" id="musicPlayBtn" onclick="toggleMusicPlay()" title="Play / Pause">⏸</button>
+        <button class="music-ctrl" onclick="playNextTrack()" title="Next">⏭</button>
+        <span class="music-time" id="musicCurrent">0:00</span>
+        <input type="range" id="musicSeek" min="0" max="100" value="0" step="1" oninput="seekMusic(this.value)" />
+        <span class="music-time" id="musicDuration">0:00</span>
+        <input type="range" id="musicVolume" min="0" max="100" value="80" oninput="setMusicVolume(this.value)" title="Volume" />
       </div>
     </div>
   </main>
@@ -1026,6 +1219,237 @@
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btnElement.classList.add('active');
       }
+    }
+
+    // Music: search YouTube Music through Cozy's backend and play inside Cozy
+    let musicQueue = [];
+    let musicIndex = -1;
+    let musicPlayer = null;
+    let musicPlayerReady = false;
+    let musicApiLoading = false;
+    let pendingVideoId = null;
+    let musicProgressTimer = null;
+    let musicSkipCount = 0;
+
+    function escapeMusicText(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    function formatMusicTime(seconds) {
+      seconds = Math.max(0, Math.floor(seconds || 0));
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = String(seconds % 60).padStart(2, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+    }
+
+    function getYouTubeIdsFromLink(link) {
+      let url;
+      try {
+        url = new URL(link.startsWith('http') ? link : 'https://' + link);
+      } catch (err) {
+        return null;
+      }
+      const host = url.hostname.replace(/^(www|m)\./, '');
+      if (!['youtu.be', 'youtube.com', 'music.youtube.com'].includes(host)) return null;
+      let videoId = host === 'youtu.be' ? url.pathname.slice(1).split('/')[0] : url.searchParams.get('v');
+      if (!videoId && /^\/(shorts|embed)\//.test(url.pathname)) videoId = url.pathname.split('/')[2];
+      return videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : null;
+    }
+
+    function setMusicStatus(text, isError) {
+      const status = document.getElementById('musicStatus');
+      status.textContent = text;
+      status.classList.toggle('error', !!isError);
+      status.style.display = text ? 'block' : 'none';
+    }
+
+    function quickMusicSearch(query) {
+      document.getElementById('musicSearchInput').value = query;
+      runMusicSearch(query);
+    }
+
+    function searchMusic(e) {
+      e.preventDefault();
+      const query = document.getElementById('musicSearchInput').value.trim();
+      if (!query) return;
+      const linkedId = getYouTubeIdsFromLink(query);
+      if (linkedId) {
+        musicQueue = [{ videoId: linkedId, title: 'YouTube Music link', artist: '', thumbnail: `https://i.ytimg.com/vi/${linkedId}/mqdefault.jpg` }];
+        document.getElementById('musicResultsCard').style.display = 'block';
+        document.getElementById('musicResultsTitle').textContent = 'Now Playing';
+        setMusicStatus('');
+        renderMusicResults();
+        playTrackAt(0);
+        return;
+      }
+      runMusicSearch(query);
+    }
+
+    async function runMusicSearch(query) {
+      const card = document.getElementById('musicResultsCard');
+      const btn = document.getElementById('musicSearchBtn');
+      card.style.display = 'block';
+      document.getElementById('musicResultsTitle').textContent = `Results for “${query}”`;
+      document.getElementById('musicResults').innerHTML = '';
+      setMusicStatus('Searching YouTube Music...');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/music/search?q=' + encodeURIComponent(query));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Search failed. Try again.');
+        musicQueue = data.tracks || [];
+        musicIndex = -1;
+        if (!musicQueue.length) {
+          setMusicStatus('No songs found. Try a different search.');
+          return;
+        }
+        setMusicStatus('Click a song to play it. The next song plays automatically.');
+        renderMusicResults();
+      } catch (err) {
+        setMusicStatus(err.message || 'Search failed. Try again.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderMusicResults() {
+      const list = document.getElementById('musicResults');
+      list.innerHTML = '';
+      musicQueue.forEach((track, i) => {
+        const meta = [track.artist, track.album && track.album !== track.title ? track.album : '']
+          .filter(Boolean).join(' • ');
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'music-track' + (i === musicIndex ? ' playing' : '');
+        row.innerHTML = `
+          <img src="${escapeMusicText(track.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <div class="music-track-info">
+            <div class="music-track-title">${i === musicIndex ? '▶ ' : ''}${escapeMusicText(track.title)}</div>
+            <div class="music-track-meta">${escapeMusicText(meta)}</div>
+          </div>
+          <span class="music-track-time">${escapeMusicText(track.duration || '')}</span>
+        `;
+        row.onclick = () => { musicSkipCount = 0; playTrackAt(i); };
+        list.appendChild(row);
+      });
+    }
+
+    function loadYouTubeApi() {
+      if (window.YT && window.YT.Player) return createMusicPlayer();
+      if (musicApiLoading) return;
+      musicApiLoading = true;
+      window.onYouTubeIframeAPIReady = createMusicPlayer;
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(script);
+    }
+
+    function createMusicPlayer() {
+      if (musicPlayer) return;
+      musicPlayer = new YT.Player('musicPlayerHost', {
+        width: '112',
+        height: '63',
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: () => {
+            musicPlayerReady = true;
+            musicPlayer.setVolume(Number(document.getElementById('musicVolume').value));
+            if (pendingVideoId) {
+              musicPlayer.loadVideoById(pendingVideoId);
+              pendingVideoId = null;
+            }
+          },
+          onStateChange: (e) => {
+            const playing = e.data === YT.PlayerState.PLAYING;
+            document.getElementById('musicPlayBtn').textContent = playing ? '⏸' : '▶';
+            if (playing) musicSkipCount = 0;
+            if (e.data === YT.PlayerState.ENDED) playNextTrack();
+          },
+          onError: () => {
+            // Some songs can't be played outside YouTube; skip to the next one.
+            musicSkipCount++;
+            if (musicSkipCount < musicQueue.length && musicIndex < musicQueue.length - 1) {
+              playNextTrack();
+            } else {
+              document.getElementById('musicBarArtist').textContent = "This song can't be played here. Try another.";
+            }
+          }
+        }
+      });
+    }
+
+    function playTrackAt(index) {
+      if (index < 0 || index >= musicQueue.length) return;
+      musicIndex = index;
+      const track = musicQueue[index];
+      document.getElementById('musicBar').classList.add('open');
+      document.getElementById('musicBarTitle').textContent = track.title;
+      document.getElementById('musicBarArtist').textContent = track.artist || '';
+      document.getElementById('musicSeek').value = 0;
+      document.getElementById('musicCurrent').textContent = '0:00';
+      document.getElementById('musicDuration').textContent = track.duration || '0:00';
+      renderMusicResults();
+
+      if (musicPlayerReady) {
+        musicPlayer.loadVideoById(track.videoId);
+      } else {
+        pendingVideoId = track.videoId;
+        loadYouTubeApi();
+      }
+
+      if (!musicProgressTimer) musicProgressTimer = setInterval(updateMusicProgress, 500);
+    }
+
+    function updateMusicProgress() {
+      if (!musicPlayerReady || !musicPlayer.getDuration) return;
+      const duration = musicPlayer.getDuration() || 0;
+      const current = musicPlayer.getCurrentTime() || 0;
+      if (duration > 0) {
+        document.getElementById('musicSeek').value = (current / duration) * 100;
+        document.getElementById('musicDuration').textContent = formatMusicTime(duration);
+      }
+      document.getElementById('musicCurrent').textContent = formatMusicTime(current);
+    }
+
+    function toggleMusicPlay() {
+      if (!musicPlayerReady) return;
+      if (musicPlayer.getPlayerState() === YT.PlayerState.PLAYING) musicPlayer.pauseVideo();
+      else musicPlayer.playVideo();
+    }
+
+    function playNextTrack() {
+      if (musicIndex < musicQueue.length - 1) playTrackAt(musicIndex + 1);
+    }
+
+    function playPrevTrack() {
+      if (musicPlayerReady && musicPlayer.getCurrentTime() > 5) {
+        musicPlayer.seekTo(0, true);
+        return;
+      }
+      if (musicIndex > 0) playTrackAt(musicIndex - 1);
+    }
+
+    function seekMusic(percent) {
+      if (!musicPlayerReady) return;
+      const duration = musicPlayer.getDuration() || 0;
+      if (duration > 0) musicPlayer.seekTo((percent / 100) * duration, true);
+    }
+
+    function setMusicVolume(value) {
+      if (musicPlayerReady) musicPlayer.setVolume(Number(value));
+    }
+
+    function closeMusicPlayer() {
+      if (musicPlayerReady) musicPlayer.stopVideo();
+      pendingVideoId = null;
+      musicIndex = -1;
+      clearInterval(musicProgressTimer);
+      musicProgressTimer = null;
+      document.getElementById('musicBar').classList.remove('open');
+      renderMusicResults();
     }
 
     // Built-In Browser Loader (Opens links directly inside Cozy without opening a new tab)
